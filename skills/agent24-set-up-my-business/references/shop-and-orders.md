@@ -9,7 +9,7 @@ Two ways, pick one with the owner:
 
 **B. The Products app.** For stock, sizes and colours, a Google Sheet or CSV, or a bakery's pre-orders with dates.
 1. `set_module` `products` on.
-2. Items: `add_product` (variants with their own price, sizes and colours), or bulk `import_products_csv` / `connect_product_sheet` (approval, synced every 30 minutes).
+2. Items: `add_product` (variants with their own price, sizes and colours), or bulk `import_products_csv` / `connect_product_sheet` (approval, synced every 30 minutes). Give each size its **opening stock in `add_product`**: changing stock later is `set_stock`, which the owner approves (a restock messages waiting customers). A fixed offer price (a cover + glass combo for ₹699) is **its own product** at that price: orders add up items, so the agent can't charge a combo price on two separate items.
 3. `set_product_knowledge`: track stock or not ("Available" for everything when off), what the bot may say about stock.
 4. Ordering: read `get_order_settings`, then `set_order_settings` with only what changes: the bot takes orders, pickup / delivery, delivery fee or by distance (the shop's pin, free within km, per km or ranges), notice hours, days ahead, daily limit, tax and packaging, confirm by the team or automatically, ask for a rating after an order.
 5. Payment links need Razorpay or Stripe (`get_web_link` task `payments`).
