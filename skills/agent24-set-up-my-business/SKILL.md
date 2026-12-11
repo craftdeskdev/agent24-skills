@@ -17,12 +17,12 @@ Ground rules:
 
 1. `list_my_businesses`. No business yet → `create_business` with name, category and a two-line description of what they sell and to whom. The AI writes the first instructions from it.
 2. `get_setup_status` → `start_checklist` (required: business, WhatsApp, website) and what is missing. Come back to it after each step.
-3. `update_business_profile`: hours, reply languages, phone, WhatsApp number, Google Maps link, social links, currency and time zone.
+3. `update_business_profile`: hours, reply languages, phone, WhatsApp number, Google Maps link, social links, currency and time zone. **Always set the opening hours**, with closed days as an empty list (`"mon": []`): bookings, orders and "are you open?" follow them. "Closed on Mondays" written only in a policy or a note is read by the AI but not by the booking and ordering rules.
 4. `set_logo` / `upload_photo` take the image as base64 (PNG / JPG / WebP).
 
 ## 2. What the agent knows
 
-- **Policies first**: `get_policy_questions` → ask the owner → `answer_policy_questions`. They become rules and a policies block (who can book, house rules, payments, cancellations, refunds).
+- **Policies first**: `get_policy_questions` → ask the owner → `answer_policy_questions`. They become rules and a policies block (who can book, house rules, payments, cancellations, refunds). Saving them again replaces the earlier policy rules. Write offers with their number ("Sibling discount: 10% off the second child"): the agent may quote an offer only when it is written down. The apps that are on (Stays check-in / out, Products notice, pickup / delivery, delivery areas and fee) copy the answers they keep; check the app's own settings afterwards (`get_order_settings`, `list_room_types` → settings) and set what's left (an advance percentage, for one).
 - **Facts**: `add_knowledge_note` (prices, FAQs, delivery areas, typed as the owner says them), `add_knowledge_link` (their website or menu page; Instagram and Google Maps links are kept to share, not read), `upload_document` (PDF price list, menu photo), `add_guide` (step-by-step answers with screenshots). `list_knowledge` shows what's there.
 - **What they sell** (any business, no app needed): the catalogue, `add_catalogue_item` with name, price (null = on request), category, description, photos. Read with `list_catalogue`.
 - **A vertical app** when the business needs bookings, rooms, a menu, meal plans or laundry pickups: `list_modules` → `set_module` (`products`, `appointments`, `stays`, `menu`, `meals`, `laundry`), then that app's own setup in the reference for the business type below.
@@ -38,8 +38,9 @@ Ground rules:
 
 ## 4. Website, test, go live
 
-1. `check_website_name` → `set_up_website` (`<name>.agent24.in`, the chat switch, the WhatsApp button).
-2. `test_my_agent` with 5–10 real customer questions in the customer's own language (prices, timings, a booking, an angry customer, something it shouldn't know). Fix knowledge or rules for each wrong answer and test again.
+1. `check_website_name` → `set_up_website` (`<name>.agent24.in`, the chat switch, the WhatsApp button). New websites start with the AI chat off: switch `chat_on` on if the owner wants it. The suggested `questions` are written once; after the business changes what it sells, set them again.
+2. `test_my_agent` with 5–10 real customer questions in the customer's own language (prices, timings, a booking, an angry customer, something it shouldn't know). Fix knowledge or rules for each wrong answer and test again. Each answer lists the `buttons` the customer would see: to tap one, send its `send` text with its `tap`. Go through a whole booking or order to the end (the read-back, then Yes) and check the total by hand. Start each new scenario with `reset: true`: a complaint hands the chat to the team, and the bot then stays quiet in that chat (`skipped: "human"`). Nothing is really booked in the test chat, so "move" and "cancel" can't be tried there.
+   Common fixes: a price that changes with an option (eggless, a size) is its own size / variant with its own price, not a note; a too-early date the agent hands over instead of offering the next one needs an "always" rule saying to offer the earliest date itself.
 3. WhatsApp: `get_web_link` task `whatsapp`; the owner connects their number in the browser. Then `get_whatsapp_health` (problems empty) and `send_test_whatsapp` (approval) to the owner's own phone.
 4. `set_bot_live` with the owner's go-ahead. `get_setup_status` → `can_continue` true means the start checklist is done.
 
