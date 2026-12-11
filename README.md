@@ -5,7 +5,7 @@ Agent skills for [Agent24](https://agent24.in), the WhatsApp AI agent for small 
 ## Install
 
 ```bash
-npx skills add govindhansv/agent24-skills
+npx skills add craftdeskdev/agent24-skills
 ```
 
 Or copy a folder from `skills/` into your agent's skills folder (for Claude Code: `~/.claude/skills/` or `.claude/skills/` in your project).
