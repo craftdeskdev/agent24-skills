@@ -5,7 +5,7 @@ Two ways, pick one with the owner:
 **A. The catalogue + orders (no app, simplest).** For a short list of items and orders the team handles.
 1. `add_catalogue_item` per item (price null = "price on request"), photos with `upload_photo`.
 2. `get_orders_setup` / `save_orders_setup`: statuses (with a WhatsApp message each, e.g. "Ready for pickup"), a number prefix, which status means paid.
-3. A flow for exact ordering questions (size, flavour, date, address): `save_flow` → `test_flow` → `set_flow_enabled` (approval). Orders then land in `list_orders`.
+3. A flow for exact ordering questions (size, flavour, date, address): `save_flow` → `test_flow` → `set_flow_enabled` (approval). Use branches where answers differ: Pickup skips the address (`askIf` on the delivery step, or the Pickup option's `next`), "How many?" is a number step with `times` on the item step, `repeat` lets one order hold several items, a `date` step takes the day. Orders then land in `list_orders`.
 
 **B. The Products app.** For stock, sizes and colours, a Google Sheet or CSV, or a bakery's pre-orders with dates.
 1. `set_module` `products` on.
@@ -17,3 +17,5 @@ Two ways, pick one with the owner:
 7. Delivery only (no pickup): set fulfilment to delivery; the agent then never offers pickup.
 
 Test: "do you have this in size M", "cake for Saturday with 'Happy birthday Anu' on it", "deliver to Kakkanad" (it should ask for the location).
+
+A kit may already fit: `list_kits` (home bakery cakes, PVC card printing, repair service) installs a flow, order statuses and rules in one go; adjust them after.

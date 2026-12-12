@@ -18,7 +18,7 @@ You need the owner MCP server (https://agent24.in/api/mcp, scope `business:read`
    - `number.canSendMessage` `LIMITED` / `BLOCKED`, `number.healthIssues` → Meta's own reason and fix; quote it.
    - `number.qualityRating` `RED` / `YELLOW` → customers are blocking or reporting: fewer marketing messages, answer what they asked.
    - `testNumber: true` → a Meta test number only delivers to its allowed list (error 131030).
-   - `webhook.subscribed: false` → messages don't reach Agent24: `retry_whatsapp_webhook` (approval).
+   - `webhook.subscribed: false` → messages don't reach Agent24: `resubscribe_whatsapp` (approval; subscribes again without re-registering the number), else `retry_whatsapp_webhook`.
    - `delivery.ok: false`, `delivery.byCode` → which error is failing replies; go to step 2.
 3. `get_setup_status` → `delivery_ok`, whether the bot is live, what's missing.
 

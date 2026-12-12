@@ -17,8 +17,9 @@ Ground rules:
 
 1. `list_my_businesses`. No business yet → `create_business` with name, category and a two-line description of what they sell and to whom. The AI writes the first instructions from it.
 2. `get_setup_status` → `start_checklist` (required: business, WhatsApp, website) and what is missing. Come back to it after each step.
-3. `update_business_profile`: hours, reply languages, phone, WhatsApp number, Google Maps link, social links, currency and time zone. **Always set the opening hours**, with closed days as an empty list (`"mon": []`): bookings, orders and "are you open?" follow them. "Closed on Mondays" written only in a policy or a note is read by the AI but not by the booking and ordering rules.
-4. `set_logo` / `upload_photo` take the image as base64 (PNG / JPG / WebP).
+3. **Start from a kit when one fits**: `list_kits` (the business's category first: PVC card printing, tuition admission, home bakery cakes, repair service, real estate leads, clinic enquiry, and kits other businesses listed) → `get_kit` (read every rule and note: they go into the bot's instructions) → `preview_kit_install` with the owner's own prices and words as `answers` → `install_kit` with the parts the preview ticks. Flows and follow-ups go in switched off; adjust them, `test_flow`, then switch on (approvals). `undo_kit_install` (approval) takes it back out. A business whose setup works can share it as a kit: `preview_kit_share` (pick flows, rules, notes; read every text and its findings), then `share_kit` (approval; phone numbers, emails and links must be removed in the business first or kept with `keep_flagged`). When `list_kits` → `installs[].update.available` is true, `preview_kit_update` shows each change (edits the owner made are never ticked; a live flow gets its new version next to it, switched off) and `update_kit_install` (approval, the change ids) takes them; `update_shared_kit` (approval) updates a kit the business shared, from its setup now.
+4. `update_business_profile`: hours, reply languages, phone, WhatsApp number, Google Maps link, social links, currency and time zone. **Always set the opening hours**, with closed days as an empty list (`"mon": []`): bookings, orders and "are you open?" follow them. "Closed on Mondays" written only in a policy or a note is read by the AI but not by the booking and ordering rules.
+5. `set_logo` / `upload_photo` take the image as base64 (PNG / JPG / WebP).
 
 ## 2. What the agent knows
 
@@ -34,7 +35,7 @@ Ground rules:
 - `set_talk_style` (or `learn_talk_style` from a pasted sample chat): greetings, language mix, emoji, words they use.
 - `set_details_to_collect`: what to save on each customer (name, area, date, service…).
 - `set_greetings` and `set_welcome_menu`: what new and returning customers see first.
-- **Flows** for exact step-by-step forms (orders, sign-ups, bookings with fixed questions): `save_flow` (a draft) → `test_flow` → `set_flow_enabled` (approval).
+- **Flows** for exact step-by-step forms (orders, sign-ups, bookings with fixed questions): `save_flow` (a draft) → `test_flow` → `set_flow_enabled` (approval). An answer can take its own steps (an option's `next`), a step can be asked only when earlier answers or tags match (`askIf`), a `message` step says prices then `stop`s for "just asking", a `date` step asks for a day, a number step with `times` is a quantity, and `repeat` adds "Add another?". Check `get_flow` → `paths` and `warnings`, and run `test_flow` once per branch.
 
 ## 4. Website, test, go live
 
