@@ -2,12 +2,14 @@
 
 Two ways, pick one with the owner:
 
-**A. The catalogue + orders (no app, simplest).** For a short list of items and orders the team handles.
-1. `add_catalogue_item` per item (price null = "price on request"), photos with `upload_photo`.
-2. `get_orders_setup` / `save_orders_setup`: statuses (with a WhatsApp message each, e.g. "Ready for pickup"), a number prefix, which status means paid.
-3. A flow for exact ordering questions (size, flavour, date, address): `save_flow` → `test_flow` → `set_flow_enabled` (approval). Use branches where answers differ: Pickup skips the address (`askIf` on the delivery step, or the Pickup option's `next`), "How many?" is a number step with `times` on the item step, `repeat` lets one order hold several items, a `date` step takes the day. Orders then land in `list_orders`.
+**A. The catalogue + orders (no app, simplest).** For most shops: items with sizes / flavours and stock, pickup or delivery, dates, tax, and the bot taking orders.
+1. `add_catalogue_item` per item (price null = "price on request"), photos with `upload_photo`. Sizes / flavours go in `options` (`[{ label: "500 g", price: 450 }, { label: "1 kg", price: 850 }]`; left out = the item's price); the customer picks one. Count stock with `stock` (an item) or each option's `stock`; left out / null = not counted. Later counts: `set_catalogue_stock` (any team member, no approval). `update_catalogue_item` keeps options you don't send; when you do send `options`, send every one to keep with its `id`.
+2. `get_orders_setup`, then `save_orders_setup` (always the whole `statuses` list; every other field is kept when left out): statuses (with a WhatsApp message each, e.g. "Ready for pickup"), a number prefix, which status means paid, and the shop (money in major units, distances in metres): `fulfilment` (pickup / delivery / both), `pickupAddress`, `deliveryFee` (flat) or by distance (`shopPin` = the shop's Google Maps link, `freeWithinM`, `feePerKm`, `maxDeliveryM`, or up to 4 `feeBands`), `deliveryAreas`, `askDate` / `askTime`, `minLeadHours` (notice), `maxDaysAhead`, `maxOrdersPerDay`, tax (`taxOn`, `taxName`, `taxPercent`, `taxIncluded`), `packagingFee`, `roundOff`, `siteOrders` (customers order on the website).
+3. `orderFlow: true` = the bot takes orders **step by step in code** (item, option, quantity, note, pickup or delivery, date, location, read-back, payment link) with the catalogue's prices and stock; the AI only answers questions around it. Use it unless the owner needs questions of their own: then a flow (`save_flow` with Catalogue `items` and an `order` ending → `test_flow` → `set_flow_enabled`, approval). Branches where answers differ: Pickup skips the address (`askIf`, or the Pickup option's `next`), `times` for "How many?", `repeat` for several items, a `date` step for the day.
+4. Check a sample with `quote_order` (lines, fulfilment, date, mapPin): it gives the total with delivery, packaging and tax, or the problem in plain words (out of stock, an option needed, too soon, the day is full, too far). Orders then land in `list_orders` (`due: "YYYY-MM-DD"` for a day's pickups and deliveries, `fulfilment`).
+5. The team fixes an unpaid, open order with `change_order` (approval: items, date, time, address, location, delivery fee); it is re-priced at the order's own rates and the customer isn't messaged.
 
-**B. The Products app.** For stock, sizes and colours, a Google Sheet or CSV, or a bakery's pre-orders with dates.
+**B. The Products app.** For variants with sizes **and** colours, a Google Sheet or CSV sync, restock alerts to waiting customers, a waiting list for full days, or ratings after an order.
 1. `set_module` `products` on.
 2. Items: `add_product` (variants with their own price, sizes and colours), or bulk `import_products_csv` / `connect_product_sheet` (approval, synced every 30 minutes). Give each size its **opening stock in `add_product`**: changing stock later is `set_stock`, which the owner approves (a restock messages waiting customers). A fixed offer price (a cover + glass combo for ₹699) is **its own product** at that price: orders add up items, so the agent can't charge a combo price on two separate items.
 3. `set_product_knowledge`: track stock or not ("Available" for everything when off), what the bot may say about stock.
@@ -16,6 +18,6 @@ Two ways, pick one with the owner:
 6. Two things orders can't do yet, so set the owner's expectations: an offer on the order total ("10% off above ₹2,000") isn't taken off automatically (say how the team applies it, or skip it), and a same-day cut-off clock time ("order by 5 pm") isn't a setting: notice is in hours or days, so write the cut-off as a rule.
 7. Delivery only (no pickup): set fulfilment to delivery; the agent then never offers pickup.
 
-Test: "do you have this in size M", "cake for Saturday with 'Happy birthday Anu' on it", "deliver to Kakkanad" (it should ask for the location).
+Test (`test_my_agent`): "do you have this in size M", "cake for Saturday with 'Happy birthday Anu' on it", "deliver to Kakkanad" (it should ask for the location).
 
 A kit may already fit: `list_kits` (home bakery cakes, PVC card printing, repair service) installs a flow, order statuses and rules in one go; adjust them after.

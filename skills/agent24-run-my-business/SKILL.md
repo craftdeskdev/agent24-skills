@@ -15,7 +15,7 @@ Through the owner MCP server (https://agent24.in/api/mcp; tools not listed are c
 4. **Promises due**: `list_follow_ups` (due today or overdue), with what each was about.
 5. **Waiting for the owner**: `list_pending_actions` → each `will_do` with its `approve_url`.
 6. **Today's work**, from the apps that are on (`list_modules`):
-   - Orders: `list_orders` with `status: "type:open"`; food orders `list_product_orders`.
+   - Orders: `list_orders` with `status: "type:open"`, and today's pickups and deliveries with `due: "<today, YYYY-MM-DD>"`; items running out: `list_catalogue` (`available: false`, low `stock`); food orders `list_product_orders`.
    - Bookings `list_appointments`, stays `list_stays` (arrivals and departures), restaurant `list_menu_orders`, meal plans `get_meal_day` and `list_meal_complaints`, laundry `list_laundry_orders` (problems first).
 7. **Limits**: `get_plan` → `limit_alerts` (bot replies, storage, numbers near the plan's cap).
 8. **Failed messages** in the last day: `list_message_failures` with `since` = yesterday; say how many and the top reason.
@@ -37,6 +37,7 @@ Leave out sections with nothing in them.
 
 - Answer a waiting customer: draft the reply with the owner, then `reply_to_customer` → `approve_url`. Outside WhatsApp's 24-hour window it needs a template: `list_chat_templates`, then `send_template_to_customer`.
 - Take a chat from the bot / give it back: `take_over_chat`, `hand_back_to_bot`.
+- Change an unpaid order (items, date, time, address, delivery fee): `change_order`. Count stock: `set_catalogue_stock`.
 - Move an order or booking: `move_order`, `set_appointment_status`, `set_stay_status`, `set_laundry_status`, `act_on_menu_order` (the customer is told on WhatsApp).
 - Ask for money in a chat: `request_payment_in_chat`.
 - Notes and reminders don't reach customers and need no approval: `add_contact_note`, `set_follow_up`, `tag_contact` (unless the tag starts a follow-up).

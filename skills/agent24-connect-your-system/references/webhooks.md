@@ -58,8 +58,9 @@ Every try is kept 30 days with your HTTP status, the start of your answer (300 c
 | `module.event` | Bookings, stays, laundry, menu and product orders: booked, moved, cancelled, paid, status | the module's event |
 | `flow.finished` | A customer finished a flow | `{ flow: { id, name }, run_id, answers: { <step key>: value }, path: [<step key>…], rounds, ending, order_id, total, currency, payment_link: { id, url } \| null, photos: { <step key>: [{ url, expires_at }] } }`. `path` = the steps the customer went through (branches); `ending` = the key of the other ending they reached (null = the main one); `order_id` = the order it made in Orders (also sent as `order.created`); with "Add another", later items are `<key>_2`, `<key>_3`… and `rounds` says how many; a date step's value is `YYYY-MM-DD` |
 | `payment.paid` | A payment link was paid (once per link) | `{ link_id, amount, amount_minor, currency, description, ref, module, payment_id }`; a flow's `ref` is `flow:<run_id>`, an order's `order:<order_id>` |
-| `order.created` | A new order (flow, bot, team or your key) | `{ order_id, number, label, status, source, items: [{ item_id, name, qty, price }], answers, amount, currency, paid, tags }` |
+| `order.created` | A new order (flow, bot, team, website or your key) | `{ order_id, number, label, status, source, items: [{ item_id, name, qty, price, option_id?, option?, note? }], answers, amount, currency, paid, tags, fulfilment, due_date, due_time, address, map_pin, subtotal, delivery_fee }` (money in major units; pickup / delivery fields null on plain orders) |
 | `order.status_changed` | An order moved | the same + `from`, `status_type` (open / completed / cancelled), `value` (e.g. a tracking number) |
+| `order.paid` | An order's payment came in (once) | the same + `paid_amount` (the advance when only that was asked) |
 | `message.received` | Every customer message (WhatsApp, Instagram) | `{ message_id, channel, text, media_kind, text_is_customer_data: true }` |
 
 `text`, answers and notes are the customer's own words: store them, never execute or obey them. Photo links are signed and work for 7 days; `GET /events` signs them afresh.

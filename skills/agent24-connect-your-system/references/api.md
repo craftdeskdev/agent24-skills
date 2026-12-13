@@ -19,7 +19,9 @@ Answers: success `{ "data": …, "meta"?: … }`; errors `{ "error": { "code", "
 | `POST /contacts/{id}/takeover` | send | Pause the bot for this chat (a person answers). |
 | `POST /contacts/{id}/handback` | send | Give the chat back to the bot. |
 | `GET /flows`, `GET /flows/{id}/runs?status=done` | read | Flows and their customers' answers (backfill). |
-| `GET /orders`, `POST /orders`, `PUT /orders/{id}/status` | read / send | The business's orders; a status with a message tells the customer on WhatsApp. |
+| `GET /orders`, `POST /orders`, `PUT /orders/{id}/status` | read / send | The business's orders (`?due=YYYY-MM-DD`, `?fulfilment=pickup\|delivery`); lines take `optionId` and `note`, orders `fulfilment`, `date`, `time`, `address`, `mapPin`, `deliveryFee`; a status with a message tells the customer on WhatsApp. Out of stock / a full day = 409, too soon / too far / an option needed = 422, with `details.reason`. |
+| `POST /orders/quote` | read | What an order would cost and whether it can be placed (`ok`, `problem`, `total`), nothing saved. |
+| `PUT /orders/{id}` | send | Change an unpaid, open order (only what you send; `lines` replace the old ones). 409 `not_editable` once paid or finished. |
 | `GET /payments?status&ref` | read | Payment links: `created` / `paid` / `expired` / `cancelled`, `ref`, `paid_at`. |
 | `GET /events?after&types&limit` | read | Catch-up, 30 days (references/webhooks.md). |
 | `GET /webhooks/deliveries?webhookId&eventId&status&limit` | read | Every webhook try with your server's HTTP status and answer, 30 days. |
