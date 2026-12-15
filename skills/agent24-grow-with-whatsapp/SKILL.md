@@ -1,6 +1,6 @@
 ---
 name: agent24-grow-with-whatsapp
-description: Grow a small business with WhatsApp marketing on Agent24 - automatic follow-ups for quiet customers and open leads, broadcasts to tagged or past customers with a cost estimate, marketing templates, click-to-WhatsApp ad results, and sharing new chats across the team. Use when the owner asks to follow up, re-engage old customers, announce an offer, send a broadcast, or see which ads bring buyers.
+description: Grow a small business with WhatsApp marketing on Agent24 - automatic follow-ups for quiet customers and open leads (written by the agent from each chat, also for a business that answers by hand), broadcasts to tagged or past customers with a cost estimate, marketing templates, click-to-WhatsApp ad results, and sharing new chats across the team. Use when the owner asks to follow up, re-engage old customers, announce an offer, send a broadcast, or see which ads bring buyers.
 ---
 
 # Grow with WhatsApp on Agent24
@@ -15,14 +15,23 @@ Growth marketing is a Pro feature (`get_growth` says when it is off and why). Wh
 
 ## Follow-ups (sequences): the best first step
 
-Automatic, polite nudges that stop by themselves. Recipes (all with `save_sequence`, approval):
+Automatic, polite nudges that stop by themselves. They work whether the agent or the team answers the chats: a business that answers every chat by hand (in the app, or from the WhatsApp Business app on the phone) can use only this.
 
-- **Quiet customer**: trigger `no_reply`, `triggerHours: 24` (we wrote last, they went quiet). Step 1: own `text` ("Hi {name}, did you get a chance to look at the price we sent?"), free while the window is open. Step 2 after 48 h: a `templateKey` for when the window has closed.
-- **Open lead**: trigger `not_won`, `triggerHours: 72` (a lead not Won / Lost after 3 days).
+**Look first**: `list_quiet_customers` (or `get_growth` → `quiet`) shows who asked, got an answer and stopped replying, and how many can still get any message because WhatsApp's 24-hour window is open. `get_growth` → `results` says what follow-ups brought back in the last 30 days: sent, wrote back, ordered or paid, Won, and answers by kind of message.
+
+Recipes (all with `save_sequence`, approval):
+
+- **Quiet customer**: trigger `no_reply`, `triggerHours: 3` (we wrote last, they went quiet). Step 1: `smart: true` with a fallback `text` ("Hi {name}, just checking in. Do you have any other questions?"), sent with no template while the window is open. Step 2 after 20 h: `smart: true` plus a `templateKey` for when the window has closed.
+- **Open lead**: trigger `not_won`, `triggerHours: 48` (a lead not Won / Lost after 2 days).
+- **One gentle reminder**: trigger `no_reply`, `triggerHours: 5`, one `smart` step and no template: it only ever goes inside the window, so there is no template charge.
 - **After a form**: `save_flow` with `finish.tag` (e.g. "wants-quote"), then a sequence with trigger `tag` on that tag.
 - **New WhatsApp customer** (`new_contact`) or **ad lead** (`ad_lead`): a welcome series.
 
-1–5 steps, `delayHours` between them, `{name}` and `{business}` in your own text. A follow-up stops when the customer replies or sends STOP, when the team replies (also from the phone), when the chat is handed over, or when the contact is Won / Lost. It only starts for customers who meet the trigger after it is switched on. Switch it on with `set_sequence_enabled` (approval).
+**`smart: true`** = the business's own agent writes the message from that customer's chat: what they asked about, in their language, and nothing the chat doesn't already say (a number or link that isn't in the chat is refused and the step's own `text` goes instead). When the customer already ordered, said no or is upset, it sends nothing and the follow-up stops for them. It needs AI replies on the plan (`get_growth` → `aiNudges`); without it the step's `text` is sent. Prefer it for the first step: a message about what they asked gets answered more often than "just checking in".
+
+1–5 steps, `delayHours` between them, `{name}` and `{business}` in your own text. A follow-up stops when the customer replies or sends STOP, when they order or pay (`no_reply` and `not_won`), when the team writes to them after it started (also from the phone), while a chat handed to the team is still waiting for its answer, or when the contact is Won / Lost. It only starts for customers who meet the trigger after it is switched on. Switch it on with `set_sequence_enabled` (approval).
+
+**One customer by hand**: `draft_follow_up` (the agent's draft from their chat; `skip` says why it wouldn't follow up) → show the owner the text → `send_follow_up` (approval; only while `windowOpen`). After the window: `list_chat_templates` → `send_template_to_customer`.
 
 ## Broadcasts
 
